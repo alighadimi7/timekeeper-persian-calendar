@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="ساعت زنده، تقویم شمسی/میلادی/قمری با تعطیلات و تبدیل تاریخ | Live clock, Persian/Gregorian/Hijri calendar, holidays & date converter">
+<title>زمان‌سنج | Timekeeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.13);--tx:#eef1ff;--mu:#9aa4cf;--ac:#7c8cff;--ac2:#34e0c4;--red:#ff6b86}
+:root[data-t=light]{--bg:#eef1fb;--card:rgba(255,255,255,.72);--bd:rgba(20,30,80,.1);--tx:#141a3a;--mu:#5b6492;--ac:#4f5fe8;--ac2:#0a9d89;--red:#d91e4a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Vazirmatn,Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:env(safe-area-inset-top) 0 calc(92px + env(safe-area-inset-bottom));overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.42;animation:fl 18s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:var(--ac);top:-20vmax;left:-15vmax}
+.bg i:nth-child(2){background:var(--ac2);bottom:-25vmax;right:-20vmax;animation-delay:-6s}
+.bg i:nth-child(3){background:#ff6bd6;top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-11s}
+:root[data-t=light] .bg i{opacity:.26}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.2) rotate(40deg)}}
+.wrap{max-width:720px;margin:auto;padding:0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.logo{font-size:20px;font-weight:800}.logo span{display:inline-block;animation:sp 6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.act{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.act button{width:42px;height:42px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;backdrop-filter:blur(12px);transition:.25s}
+.act button:active{transform:scale(.88) rotate(-8deg)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;margin-bottom:12px;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 40px -20px #0009;animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.08s)}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.pg{display:none}.pg.on{display:block}
+.hero{text-align:center;padding-top:20px}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ac2);box-shadow:0 0 0 0 var(--ac2);animation:pl 1.6s infinite}
+@keyframes pl{to{box-shadow:0 0 0 10px #0000}}
+#clock{display:flex;justify-content:center;direction:ltr;font-weight:800;font-size:clamp(40px,14vw,84px);line-height:1.15;margin:6px 0;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200%}}
+#clock span{display:inline-block;min-width:.62em;text-align:center}
+#clock .c{min-width:.3em;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(-.3em);opacity:0}}
+.big{font-size:22px;font-weight:800;margin:4px 0}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--bd)}
+.row:last-child{border:0}
+.row em{font-style:normal;font-size:12px;color:var(--mu);background:rgba(127,127,160,.16);padding:3px 11px;border-radius:99px;white-space:nowrap}
+.row b{font-weight:500}.row:first-child b{font-weight:800;font-size:18px}
+.chip{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px;margin:6px 0}
+.chip.r{background:rgba(255,92,122,.18);color:var(--red)}.chip.ok{background:rgba(52,224,196,.16);color:var(--ac2)}
+.evs{list-style:none;padding:0;display:grid;gap:8px;margin-top:8px}
+.evs li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(127,127,160,.1);font-size:14px}
+.evs i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ac2)}.evs .h i{background:var(--red)}
+.evs li b{min-width:26px}
+.g2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}.g2 .card{margin:0 0 12px}
+.num{font-size:44px;font-weight:800;line-height:1.1;color:var(--ac2)}
+.rg{width:100%;max-width:130px;margin:auto;display:block}
+.rg circle{fill:none;stroke-width:9;stroke-linecap:round}.rg .t{stroke:rgba(127,127,160,.2)}
+.rg .p{stroke:url(#gr);stroke-dasharray:327;stroke-dashoffset:327;transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1);transform:rotate(-90deg);transform-origin:60px 60px}
+.rg text{fill:var(--tx);font-size:22px;font-weight:800}
+.ch{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.ch button{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:rgba(127,127,160,.12);color:var(--tx);font-size:22px;transition:.2s}
+.ch button:active{transform:scale(.85)}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;padding:10px 6px;border-radius:14px;border:1px solid var(--bd);background:rgba(127,127,160,.1);color:var(--tx);transition:.25s;font-size:13px}
+.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;transform:translateY(-1px)}
+.wh,.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wh{margin-bottom:6px;text-align:center;font-size:12px;color:var(--mu)}
+.wh span:nth-child(7n+1){}
+.gr.sn{animation:sn .4s cubic-bezier(.2,.8,.2,1)}.gr.sp{animation:sp2 .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes sn{from{opacity:0;transform:translateX(34px)}}@keyframes sp2{from{opacity:0;transform:translateX(-34px)}}
+.d{aspect-ratio:1;border:0;border-radius:14px;background:rgba(127,127,160,.1);color:var(--tx);display:grid;place-content:center;justify-items:center;position:relative;animation:pi .45s both;animation-delay:calc(var(--k)*11ms);transition:transform .2s,background .2s}
+.d:active{transform:scale(.88)}
+.d b{font-size:16px;line-height:1.2}.d small{font-size:9px;color:var(--mu)}
+@keyframes pi{from{opacity:0;transform:scale(.5)}}
+.d.off{color:var(--red);background:rgba(255,92,122,.13)}
+.d.td{outline:2px solid var(--ac2);outline-offset:-2px}
+.d.sl{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}.d.sl small{color:#fffc}
+.d.oc::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--ac2)}
+.d.sl.oc::after{background:#fff}
+.in{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin:10px 0}
+input,select{background:rgba(127,127,160,.13);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:12px;font:inherit;width:100%;text-align:center;color-scheme:dark;min-width:0}
+:root[data-t=light] input,:root[data-t=light] select{color-scheme:light}
+input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wc{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:14px;text-align:start;color:var(--tx);transition:.25s;animation:up .6s both;animation-delay:calc(var(--k)*50ms)}
+.wc:active{transform:scale(.95)}.wc.me{border-color:var(--ac2)}
+.wc .wt{font-size:26px;font-weight:800;direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;z-index:9;display:grid;align-items:end;background:#0008;opacity:0;pointer-events:none;transition:.3s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet>div{background:var(--bg);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:auto;width:100%;transform:translateY(100%);transition:.45s cubic-bezier(.2,.8,.2,1);border:1px solid var(--bd)}
+.sheet.on>div{transform:none}
+.sheet p{margin:12px 0 2px}.note{font-size:12px;color:var(--mu);margin-top:14px!important;line-height:1.8}
+.go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:flex;background:var(--card);border:1px solid var(--bd);border-radius:26px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:6px;z-index:5;box-shadow:0 12px 40px -10px #000a}
+nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;padding:8px 0;border-radius:20px;display:grid;gap:2px;justify-items:center;transition:.3s}
+nav em{font-style:normal}nav span{font-size:20px;transition:.35s cubic-bezier(.2,.8,.2,1)}
+nav button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+nav button.on span{transform:translateY(-2px) scale(1.18)}
+button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<header class="wrap top"><div class="logo"><span>⏳</span> <b data-f="زمان‌سنج" data-e="Timekeeper"></b></div>
+<div class="act"><button id="bl" aria-label="Language"></button><button id="bt" aria-label="Theme"></button><button id="bs" aria-label="Settings">⚙️</button></div></header>
+<main class="wrap">
+<section id="p-today" class="pg on">
+ <div class="card hero" style="--i:0"><div class="live"><i></i><span id="tzn"></span></div><div id="clock"></div><div id="wd" class="big"></div><div id="dl"></div></div>
+ <div class="card" style="--i:1"><div id="st"></div></div>
+ <div class="g2">
+  <div class="card" style="--i:2"><div class="mu" data-f="تعطیلی بعدی" data-e="Next day off"></div><div id="nx"></div></div>
+  <div class="card" style="--i:3"><svg viewBox="0 0 120 120" class="rg"><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c8cff"/><stop offset="1" stop-color="#34e0c4"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="t"/><circle id="rc" cx="60" cy="60" r="52" class="p"/><text x="60" y="67" id="rt" text-anchor="middle"></text></svg><div class="mu" style="text-align:center;margin-top:6px" data-f="گذشت از سال" data-e="Year progress"></div></div>
+ </div>
+</section>
+<section id="p-cal" class="pg">
+ <div class="card"><div class="ch"><button id="pv"></button><div><div id="ct" class="big"></div><div id="cs" class="mu"></div></div><button id="nt"></button></div>
+ <div class="seg" id="cg"><button data-s="j" data-f="شمسی" data-e="Solar Hijri"></button><button data-s="g" data-f="میلادی" data-e="Gregorian"></button><button id="gt" data-f="امروز" data-e="Today"></button></div>
+ <div id="wh" class="wh"></div><div id="gr" class="gr"></div></div>
+ <div class="card" id="dd"></div>
+ <div class="card"><b data-f="مناسبت‌های این ماه" data-e="Events this month"></b><ul id="ml" class="evs"></ul></div>
+</section>
+<section id="p-conv" class="pg">
+ <div class="card"><b data-f="تبدیل تاریخ" data-e="Date converter"></b>
+ <div class="seg" id="cv"><button data-s="j" data-f="از شمسی" data-e="From Solar Hijri"></button><button data-s="g" data-f="از میلادی" data-e="From Gregorian"></button></div>
+ <div class="in"><input id="ca" inputmode="numeric" maxlength="2" aria-label="day"><input id="cb" inputmode="numeric" maxlength="2" aria-label="month"><input id="cc" inputmode="numeric" maxlength="4" aria-label="year"></div>
+ <div class="mu" data-f="روز / ماه / سال" data-e="Day / Month / Year"></div><div id="co" style="margin-top:8px"></div></div>
+ <div class="card"><b data-f="فاصله بین دو تاریخ" data-e="Days between two dates"></b>
+ <div class="in" style="grid-template-columns:1fr 1fr"><input type="date" id="d1"><input type="date" id="d2"></div><div id="do"></div></div>
+</section>
+<section id="p-world" class="pg"><div class="mu" style="margin:0 4px 10px" data-f="برای انتخاب به‌عنوان ساعت اصلی، روی شهر بزنید" data-e="Tap a city to use it as the main clock"></div><div class="wg" id="wg"></div></section>
+</main>
+<nav id="nav"><button data-p="today" class="on"><span>🏠</span><em data-f="امروز" data-e="Today"></em></button><button data-p="cal"><span>📅</span><em data-f="تقویم" data-e="Calendar"></em></button><button data-p="conv"><span>🔄</span><em data-f="تبدیل" data-e="Convert"></em></button><button data-p="world"><span>🌍</span><em data-f="جهان" data-e="World"></em></button></nav>
+<div class="sheet" id="sh"><div>
+ <b data-f="تنظیمات" data-e="Settings"></b>
+ <p class="mu" data-f="تعطیلات و آخر هفته" data-e="Holidays & weekend"></p>
+ <div class="seg" id="md"><button data-m="IR" data-f="ایران (جمعه)" data-e="Iran (Friday)"></button><button data-m="INT" data-f="بین‌المللی (شنبه/یکشنبه)" data-e="International (Sat/Sun)"></button></div>
+ <p class="mu" data-f="جابه‌جایی تاریخ قمری (به‌دلیل رؤیت هلال)" data-e="Lunar date shift (moon sighting)"></p>
+ <div class="seg"><button id="om">−</button><button id="ov" style="flex:2;cursor:default"></button><button id="op">+</button></div>
+ <p class="mu" data-f="منطقه زمانی ساعت اصلی" data-e="Main clock time zone"></p><select id="tzs"></select>
+ <p class="note" data-f="⚠️ تعطیلات قمری بر پایه محاسبه‌اند و ممکن است ±۱ روز با اعلام رسمی تفاوت داشته باشند. با دکمه بالا اصلاح کنید." data-e="⚠️ Lunar holidays are calculated and may differ by ±1 day from the official announcement. Use the shift above to adjust."></p>
+ <button class="go" id="sc" data-f="بستن" data-e="Close"></button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],DAY=864e5;
+const ld=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let L=ld('l',/^fa/.test(navigator.language)?'fa':'en'),TH=ld('th',matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');
+let MODE=ld('mode',L=='fa'?'IR':'INT'),OFF=+ld('off',0),LOC='UTC';
+try{LOC=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
+let TZ=ld('tz',LOC),TD=0,DK='',CS='j',C={s:'j',y:0,m:0,sel:0},PG='today';
+const T=(f,e)=>L=='fa'?f:e,nf=s=>L=='fa'?String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]):''+s,pad=n=>String(n).padStart(2,0);
+const nv=e=>+String(e.value).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+const utc=(y,m,d)=>Date.UTC(y,m-1,d,12);
+const MN={j:{fa:'فروردین،اردیبهشت،خرداد،تیر،مرداد،شهریور،مهر،آبان،آذر،دی،بهمن،اسفند'.split('،'),en:'Farvardin,Ordibehesht,Khordad,Tir,Mordad,Shahrivar,Mehr,Aban,Azar,Dey,Bahman,Esfand'.split(',')},
+g:{fa:'ژانویه،فوریه،مارس،آوریل،مه،ژوئن،ژوئیه،اوت،سپتامبر،اکتبر،نوامبر،دسامبر'.split('،'),en:'January,February,March,April,May,June,July,August,September,October,November,December'.split(',')},
+h:{fa:'محرم،صفر،ربیع‌الاول،ربیع‌الثانی،جمادی‌الاول،جمادی‌الثانی،رجب،شعبان،رمضان،شوال،ذی‌القعده،ذی‌الحجه'.split('،'),en:'Muharram,Safar,Rabi I,Rabi II,Jumada I,Jumada II,Rajab,Shaban,Ramadan,Shawwal,Dhu al-Qadah,Dhu al-Hijjah'.split(',')}};
+const WD={fa:'یکشنبه،دوشنبه،سه‌شنبه،چهارشنبه،پنجشنبه،جمعه،شنبه'.split('،'),en:'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'.split(',')};
+const fmt=(s,[y,m,d])=>`${nf(d)} ${MN[s][L][m-1]} ${nf(y)}`;
+/* ---- calendar math (built on the browser's Intl, no libraries) ---- */
+const O={timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'},PJ=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',O),IH=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',O);
+const gp=(f,t)=>{const o={};f.formatToParts(t).forEach(p=>o[p.type]=p.value);return[+(o.year||o.relatedYear),+o.month,+o.day]};
+const ord=(y,m,d)=>y*400+m*32+d;
+function j2g(jy,jm,jd){let t=utc(jy+621,3,21)+((jm<7?(jm-1)*31:186+(jm-7)*30)+jd-1)*DAY,tg=ord(jy,jm,jd);for(let i=0;i<14;i++){const o=ord(...gp(PJ,t));if(o==tg)return t;t+=(o<tg?1:-1)*DAY}return null}
+/* ---- holidays ---- */
+const P=s=>s.split(';').map(x=>{const[a,f,e,t]=x.split('|'),[m,d]=a.split('/');return{m:+m,d:+d,f,e,t}});
+const SOL=P(`1/1|جشن نوروز|Nowruz (Persian New Year)|h;1/2|جشن نوروز|Nowruz (Persian New Year)|h;1/3|جشن نوروز|Nowruz (Persian New Year)|h;1/4|جشن نوروز|Nowruz (Persian New Year)|h;1/12|روز جمهوری اسلامی|Islamic Republic Day|h;1/13|روز طبیعت (سیزده‌بدر)|Nature Day (Sizdah Bedar)|h;3/14|رحلت امام خمینی|Demise of Imam Khomeini|h;3/15|قیام ۱۵ خرداد|Uprising of 15 Khordad|h;11/22|پیروزی انقلاب اسلامی|Victory of the Islamic Revolution|h;12/29|ملی شدن صنعت نفت|Oil Industry Nationalization Day|h;9/30|شب یلدا|Yalda Night|o;2/10|روز ملی خلیج فارس|Persian Gulf National Day|o;2/12|روز معلم|Teacher's Day|o;2/25|بزرگداشت فردوسی|Ferdowsi Day|o;7/20|بزرگداشت حافظ|Hafez Day|o`);
+const LUN=P(`1/9|تاسوعای حسینی|Tasua|h;1/10|عاشورای حسینی|Ashura|h;2/20|اربعین حسینی|Arbaeen|h;2/28|رحلت پیامبر (ص) و شهادت امام حسن (ع)|Demise of Prophet Muhammad & martyrdom of Imam Hasan|h;2/30|شهادت امام رضا (ع)|Martyrdom of Imam Reza|h;3/17|میلاد پیامبر (ص) و امام صادق (ع)|Birthday of Prophet Muhammad & Imam Sadiq|h;6/3|شهادت حضرت فاطمه (س)|Martyrdom of Lady Fatima|h;6/20|روز مادر و زن|Mother's & Women's Day|o;7/13|میلاد امام علی (ع)|Birthday of Imam Ali|h;7/27|مبعث پیامبر (ص)|Mab'ath (Prophet's Mission)|h;8/15|میلاد امام زمان (عج)|Birthday of Imam Mahdi|h;9/21|شهادت امام علی (ع)|Martyrdom of Imam Ali|h;10/1|عید سعید فطر|Eid al-Fitr|h;10/2|تعطیل عید فطر|Eid al-Fitr (2nd day)|h;11/25|شهادت امام صادق (ع)|Martyrdom of Imam Sadiq|h;12/10|عید سعید قربان|Eid al-Adha|h;12/18|عید غدیر خم|Eid al-Ghadir|h`);
+const GR=P(`1/1|آغاز سال میلادی|New Year's Day|h;3/8|روز جهانی زن|International Women's Day|o;5/1|روز جهانی کارگر|Labour Day|h;12/25|کریسمس|Christmas Day|h;12/31|شب سال نو میلادی|New Year's Eve|o`);
+function info(t){const D=new Date(t),g=[D.getUTCFullYear(),D.getUTCMonth()+1,D.getUTCDate()],wd=D.getUTCDay(),j=gp(PJ,t),h=gp(IH,t+OFF*DAY),last=gp(IH,t+(OFF+1)*DAY)[2]==1,ev=[];
+ const add=(a,m,d,o)=>a.forEach(x=>x.m==m&&x.d==d&&ev.push({t:o||x.t,f:x.f,e:x.e}));
+ if(MODE=='IR'){add(SOL,j[1],j[2]);LUN.forEach(x=>{if(x.m==h[1]&&(x.d==h[2]||(x.d==30&&h[2]==29&&last)))ev.push(x)});add(GR,g[1],g[2],'o');if(wd==5)ev.push({t:'h',w:1,f:'جمعه؛ تعطیلی آخر هفته در ایران',e:'Friday – weekly day off in Iran'})}
+ else{add(GR,g[1],g[2]);if(wd==0||wd==6)ev.push({t:'h',w:1,f:'آخر هفته (شنبه/یکشنبه)',e:'Weekend (Saturday/Sunday)'})}
+ return{t,g,wd,j,h,ev,off:ev.some(x=>x.t=='h')}}
+const nm=e=>L=='fa'?e.f:e.e;
+const status=i=>`<div class="chip ${i.off?'r':'ok'}">${i.off?T('🔴 تعطیل','🔴 Day off'):T('🟢 روز کاری','🟢 Working day')}</div><ul class="evs">${i.ev.length?i.ev.map(x=>`<li class="${x.t}"><i></i>${nm(x)}${x.t=='h'?'':' · '+T('مناسبت','occasion')}</li>`).join(''):`<li class="mu"><i></i>${T('مناسبتی ثبت نشده','No events')}</li>`}</ul>`;
+const rows=i=>[['j',T('شمسی','Solar Hijri')],['g',T('میلادی','Gregorian')],['h',T('قمری','Lunar Hijri')]].map(([s,l])=>`<div class="row"><b>${fmt(s,i[s=='j'?'j':s=='g'?'g':'h'])}</b><em>${l}</em></div>`).join('');
+const detail=t=>{const i=info(t);return`<div class="big">${WD[L][i.wd]}</div>${rows(i)}${status(i)}`};
+/* ---- time ---- */
+const fc={},P2=tz=>fc[tz]||(fc[tz]=new Intl.DateTimeFormat('en-u-nu-latn',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+const parts=(ts,tz)=>{const o={};P2(tz).formatToParts(ts).forEach(p=>o[p.type]=+p.value);return o};
+const offs=tz=>{try{return new Intl.DateTimeFormat('en',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts().find(p=>p.type=='timeZoneName').value}catch(e){return''}};
+try{parts(Date.now(),TZ)}catch(e){TZ=LOC}
+const ck=[];for(const c of '00:00:00'){const s=document.createElement('span');s.textContent=c;if(c==':')s.className='c';$('#clock').append(s);ck.push(s)}
+function tick(){const n=Date.now(),p=parts(n,TZ),s=pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);
+ [...s].forEach((c,i)=>{const v=nf(c);if(ck[i].textContent!=v){ck[i].textContent=v;if(c!=':'){ck[i].classList.remove('pop');void ck[i].offsetWidth;ck[i].classList.add('pop')}}});
+ const k=p.year+'-'+p.month+'-'+p.day;if(k!=DK){DK=k;TD=utc(p.year,p.month,p.day);renderToday();if(C.sel)drawCal(0)}
+ if(PG=='world')tickWorld(n)}
+function renderToday(){const i=info(TD);$('#tzn').textContent=TZ+(TZ==LOC?' · '+T('منطقه شما','your zone'):'');
+ $('#wd').textContent=WD[L][i.wd];$('#dl').innerHTML=rows(i);$('#st').innerHTML=status(i);
+ let nx=null;for(let d=1;d<=500&&!nx;d++){const x=info(TD+d*DAY),e=x.ev.find(y=>y.t=='h'&&!y.w);if(e)nx={d,x,e}}
+ $('#nx').innerHTML=nx?`<div class="num">${nf(nx.d)}</div><div class="mu">${T('روز دیگر','days left')}</div><b>${nm(nx.e)}</b><div class="mu">${WD[L][nx.x.wd]} ${fmt(MODE=='IR'?'j':'g',MODE=='IR'?nx.x.j:nx.x.g)}</div>`:'—';
+ let a,b,y=MODE=='IR'?i.j[0]:i.g[0];if(MODE=='IR'){a=j2g(y,1,1);b=j2g(y+1,1,1)}else{a=utc(y,1,1);b=utc(y+1,1,1)}
+ const day=Math.round((TD-a)/DAY)+1,len=Math.round((b-a)/DAY),pc=Math.min(1,day/len);
+ $('#rt').textContent=nf(Math.round(pc*100))+'٪'.replace('٪',L=='fa'?'٪':'%');setTimeout(()=>$('#rc').style.strokeDashoffset=327*(1-pc),80)}
+/* ---- calendar ---- */
+function goToday(){const i=info(TD);C.sel=TD;C.y=C.s=='j'?i.j[0]:i.g[0];C.m=C.s=='j'?i.j[1]:i.g[1];drawCal(0)}
+function drawCal(dir){const j=C.s=='j';let f,nx;
+ if(j){f=j2g(C.y,C.m,1);nx=C.m==12?j2g(C.y+1,1,1):j2g(C.y,C.m+1,1)}else{f=utc(C.y,C.m,1);nx=utc(C.y,C.m+1,1)}
+ const len=Math.round((nx-f)/DAY),ws=j?6:0,sd=(new Date(f).getUTCDay()-ws+7)%7,a=info(f),b=info(f+(len-1)*DAY),o=j?'g':'j';
+ $('#ct').textContent=`${MN[C.s][L][C.m-1]} ${nf(C.y)}`;
+ const mo=(x,k)=>MN[o][L][x[o][1]-1];$('#cs').textContent=`${mo(a)}${a[o][1]!=b[o][1]?' – '+mo(b):''} ${nf(b[o][0])}`;
+ $('#wh').innerHTML=[...Array(7)].map((_,k)=>{const w=WD[L][(ws+k)%7];return`<span>${L=='fa'?w[0]:w.slice(0,3)}</span>`}).join('');
+ let h='',ml='';for(let k=0;k<sd;k++)h+='<i></i>';
+ for(let i=0;i<len;i++){const t=f+i*DAY,x=info(t),dn=j?x.j[2]:x.g[2],on=j?x.g[2]:x.j[2],oc=x.ev.some(e=>!e.w);
+  h+=`<button class="d${x.off?' off':''}${oc?' oc':''}${t==TD?' td':''}${t==C.sel?' sl':''}" data-t="${t}" style="--k:${i}"><b>${nf(dn)}</b><small>${nf(on)}</small></button>`;
+  x.ev.filter(e=>!e.w).forEach(e=>ml+=`<li class="${e.t}"><i></i><b>${nf(dn)}</b>${nm(e)}</li>`)}
+ const g=$('#gr');g.className='gr';if(dir){void g.offsetWidth;g.classList.add(dir>0?'sn':'sp')}g.innerHTML=h;
+ $('#ml').innerHTML=ml||`<li class="mu"><i></i>${T('مناسبتی ثبت نشده','No events')}</li>`;$('#dd').innerHTML=detail(C.sel)}
+function step(d){C.m+=d;if(C.m>12){C.m=1;C.y++}if(C.m<1){C.m=12;C.y--}drawCal(d)}
+$('#gr').onclick=e=>{const b=e.target.closest('.d');if(!b)return;C.sel=+b.dataset.t;$$('.d').forEach(x=>x.classList.toggle('sl',x==b));$('#dd').innerHTML=detail(C.sel)};
+$('#pv').onclick=()=>step(-1);$('#nt').onclick=()=>step(1);$('#gt').onclick=goToday;
+$$('#cg [data-s]').forEach(b=>b.onclick=()=>{C.s=b.dataset.s;const i=info(C.sel);C.y=C.s=='j'?i.j[0]:i.g[0];C.m=C.s=='j'?i.j[1]:i.g[1];mark();drawCal(0)});
+/* ---- converter ---- */
+function conv(){const a=nv($('#ca')),b=nv($('#cb')),c=nv($('#cc')),o=$('#co');let t=null;if(!(a&&b&&c)){o.innerHTML='';return}
+ if(c>99){if(CS=='j')t=j2g(c,b,a);else{const D=new Date(Date.UTC(c,b-1,a,12));if(D.getUTCFullYear()==c&&D.getUTCMonth()==b-1&&D.getUTCDate()==a)t=D.getTime()}}
+ o.innerHTML=t==null?`<div class="chip r">${T('تاریخ نامعتبر است؛ روز، ماه و سال را بررسی کنید','Invalid date – check day, month and year')}</div>`:detail(t)}
+function fillConv(){const i=info(TD),v=CS=='j'?i.j:i.g;$('#ca').value=v[2];$('#cb').value=v[1];$('#cc').value=v[0];conv()}
+['ca','cb','cc'].forEach(id=>$('#'+id).oninput=conv);
+$$('#cv [data-s]').forEach(b=>b.onclick=()=>{CS=b.dataset.s;mark();fillConv()});
+function diff(){const a=$('#d1').value,b=$('#d2').value,o=$('#do');if(!a||!b){o.innerHTML='';return}let x=new Date(a),y=new Date(b);if(x>y)[x,y]=[y,x];
+ const n=Math.round((y-x)/DAY);let Y=y.getUTCFullYear()-x.getUTCFullYear(),M=y.getUTCMonth()-x.getUTCMonth(),D=y.getUTCDate()-x.getUTCDate();
+ if(D<0){M--;D+=new Date(Date.UTC(y.getUTCFullYear(),y.getUTCMonth(),0)).getUTCDate()}if(M<0){Y--;M+=12}
+ o.innerHTML=`<div class="big">${nf(n)} ${T('روز','days')}</div><div class="mu">${nf(Y)} ${T('سال','y')}، ${nf(M)} ${T('ماه','m')}، ${nf(D)} ${T('روز','d')} — ${nf(Math.floor(n/7))} ${T('هفته و','weeks')} ${nf(n%7)} ${T('روز','days')}</div>`}
+$('#d1').oninput=$('#d2').oninput=diff;
+/* ---- world ---- */
+const CT=[['Asia/Tehran','تهران','Tehran'],['Asia/Kabul','کابل','Kabul'],['Asia/Dubai','دبی','Dubai'],['Europe/Istanbul','استانبول','Istanbul'],['Europe/Moscow','مسکو','Moscow'],['Europe/London','لندن','London'],['Europe/Paris','پاریس','Paris'],['Asia/Kolkata','دهلی','Delhi'],['Asia/Shanghai','پکن','Beijing'],['Asia/Tokyo','توکیو','Tokyo'],['Australia/Sydney','سیدنی','Sydney'],['America/New_York','نیویورک','New York'],['America/Los_Angeles','لس‌آنجلس','Los Angeles']];
+const cities=()=>[[LOC,'منطقه شما','Your zone'],...CT.filter(c=>c[0]!=LOC)];
+function renderWorld(){$('#wg').innerHTML=cities().map((c,k)=>`<button class="wc${c[0]==TZ?' me':''}" data-z="${c[0]}" style="--k:${k}"><div class="mu">${T(c[1],c[2])} · ${offs(c[0])}</div><div class="wt"></div><div class="mu wd"></div></button>`).join('');tickWorld(Date.now())}
+function tickWorld(n){$$('.wc').forEach(c=>{const p=parts(n,c.dataset.z),dd=new Date(utc(p.year,p.month,p.day)).getUTCDay();
+ c.querySelector('.wt').textContent=(p.hour>=6&&p.hour<18?'☀️ ':'🌙 ')+nf(pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second));
+ c.querySelector('.wd').textContent=`${WD[L][dd]} ${nf(p.day)} ${MN.g[L][p.month-1]}`})}
+$('#wg').onclick=e=>{const c=e.target.closest('.wc');if(!c)return;TZ=c.dataset.z;sv('tz',TZ);DK='';fix();renderWorld();tick()};
+/* ---- UI ---- */
+function mark(){$$('#cg [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==C.s));$$('#cv [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==CS));$$('#md button').forEach(b=>b.classList.toggle('on',b.dataset.m==MODE))}
+function fix(){$('#ov').textContent=(OFF>0?'+':'')+nf(OFF)+' '+T('روز','day');$('#tzs').innerHTML=cities().map(c=>`<option value="${c[0]}"${c[0]==TZ?' selected':''}>${T(c[1],c[2])} (${c[0]})</option>`).join('')}
+function applyLang(){const r=document.documentElement;r.lang=L;r.dir=L=='fa'?'rtl':'ltr';$$('[data-f]').forEach(e=>e.textContent=T(e.dataset.f,e.dataset.e));
+ document.title=T('زمان‌سنج | ساعت، تقویم و تبدیل تاریخ','Timekeeper | Clock, Calendar & Date Converter');$('#bl').textContent=L=='fa'?'EN':'فا';
+ $('#pv').textContent=L=='fa'?'›':'‹';$('#nt').textContent=L=='fa'?'‹':'›';ck.forEach(e=>e.textContent='');
+ r.dataset.t=TH;$('#bt').textContent=TH=='dark'?'☀️':'🌙';document.querySelector('meta[name=theme-color]').content=TH=='dark'?'#0b1020':'#eef1fb';
+ mark();fix();renderToday();drawCal(0);conv();diff();renderWorld();tick()}
+function all(){DK='';applyLang()}
+$('#bl').onclick=()=>{L=L=='fa'?'en':'fa';sv('l',L);applyLang()};
+$('#bt').onclick=()=>{TH=TH=='dark'?'light':'dark';sv('th',TH);applyLang()};
+$('#bs').onclick=()=>$('#sh').classList.add('on');$('#sc').onclick=()=>$('#sh').classList.remove('on');$('#sh').onclick=e=>{if(e.target.id=='sh')e.target.classList.remove('on')};
+$$('#md button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;sv('mode',MODE);all()});
+$('#om').onclick=()=>{OFF=Math.max(-2,OFF-1);sv('off',OFF);all()};$('#op').onclick=()=>{OFF=Math.min(2,OFF+1);sv('off',OFF);all()};
+$('#tzs').onchange=e=>{TZ=e.target.value;sv('tz',TZ);all()};
+$$('#nav button').forEach(b=>b.onclick=()=>{PG=b.dataset.p;$$('#nav button').forEach(x=>x.classList.toggle('on',x==b));$$('.pg').forEach(p=>p.classList.toggle('on',p.id=='p-'+PG));scrollTo({top:0,behavior:'smooth'});if(PG=='world')tickWorld(Date.now())});
+{const p=parts(Date.now(),TZ);TD=utc(p.year,p.month,p.day);DK=p.year+'-'+p.month+'-'+p.day}
+C.sel=TD;goToday();fillConv();applyLang();setInterval(tick,500);
+</script>
+</body>
+</html>
